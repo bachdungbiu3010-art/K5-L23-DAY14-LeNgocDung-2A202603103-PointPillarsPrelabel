@@ -29,14 +29,14 @@ s03f46: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 7.3 (tố
 s05f32: cấu hình chọn {'score_thr': '0.4', 'min_points': '5'} → 7.8 (tốt nhất có thể 6.3)
 ```
 
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: **Tương đối ổn định.** Khi bỏ ra từng frame, 2/3 lần (s02f30, s03f46) vẫn chọn đúng `score_thr = 0.5`; riêng khi bỏ s05f32 thì chọn `0.4 / min_points 5`. Chi phí của cấu hình chọn so với mức tốt nhất có thể chênh 0 (s02f30), 1.1 (s03f46) và 1.5 (s05f32), không lệch quá xa nên tôi đánh giá mức overfit vừa phải. Tôi vẫn chọn `score_thr = 0.5` vì cho chi phí thấp nhất trên cả 3 frame (14.5) và ở ngưỡng này `min_points` 0/5/10 cho cùng kết quả, nghĩa là cấu hình không nhạy với tham số thứ hai. Tuy vậy, 0.5 là giá trị lớn nhất trong lưới thử nên có thể ngưỡng tốt nhất thực tế còn cao hơn mà sweep chưa kiểm tra.
 
 ## 3. Trước/sau (bước 8)
 
 ![so sánh](../../d14_103/compare/s05f32.jpg)
 
 - `scripts/pp_compare.py` báo giảm **35%** công sửa trên tập A (22.4 → 14.5; s02f30 3.0 → 0.9, s03f46 8.3 → 7.3, s05f32 11.1 → 6.3).
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
+- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: **Phần lớn đúng.** Tôi đoán `score_thr` khoảng 0.5 và `min_points` ảnh hưởng ít; sweep chọn đúng `score_thr = 0.5`, và ở ngưỡng này `min_points` 0, 5, 10 đều cho cùng chi phí 14.5. Về số box: số box cần xóa giảm từ 58 xuống 15 (−43 box, tiết kiệm 12.9 điểm), đổi lại số box sót tăng từ 3 lên 8 (+5 box, tốn thêm 5.0 điểm), số box sửa giữ nguyên 4. Tổng giảm 7.9 điểm (35%), đúng với đánh đổi tôi dự đoán: bỏ được nhiều box thừa score thấp nhưng mất một số xe thật score thấp. Phần tôi chưa kiểm chứng được là nhận định "đặt ngưỡng từ 0.6 trở lên là quá cao", vì lưới sweep chỉ thử tới 0.5.
 
 ## 4. Tập B
 
@@ -47,8 +47,14 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_103/frames_B.txt --config d14
 | 36 | 14 | 0 | 24.8 |
 
 > Ghi nhận thao tác: có hỗ trợ AI (Codex) rà và sửa nhãn tập B; đã kiểm tra lại 8 nhóm từng gắn cảnh báo. Một xe máy màu xanh sau góc hàng rào ở s04f25 chỉ thấy từ cam09, không có điểm LiDAR hỗ trợ xác định vị trí 3D nên không vẽ hộp phỏng đoán. Chi tiết quyết định nằm trong `out/job20_uncertainty_review/decisions.json`. Học viên cần kiểm tra lần cuối trước khi nộp.
-- Loại box tốn công sửa nhất ở tập B: ...
+- Loại box tốn công sửa nhất ở tập B: **box bị sót (phải thêm)**. 14 box sót × 1.0 = 14.0 điểm, chiếm khoảng 56% tổng chi phí 24.8, trong khi 36 box thừa chỉ tốn 10.8 điểm. Các box sót chủ yếu là vật thể nhỏ hoặc model không có lớp: Cyclist 5, Pedestrian 4, **Bus 3, Truck 1** (model KITTI không có Truck/Bus) và chỉ 1 Car; 13/14 box sót nằm trong 30 m. Box thừa chủ yếu là Car (23) và Cyclist (10), và 29/36 box thừa có score dưới 0.7, đa số nằm trên bụi cây, hàng rào hai bên đường. Tính trung bình tập B tốn khoảng 2.1 điểm/frame, thấp hơn tập A sau tune (khoảng 4.8 điểm/frame), nhưng hai tập là các frame khác nhau nên chỉ so sánh tương đối.
 
 ## 5. Giới hạn
 
-- Nêu ít nhất 2 giới hạn (ví dụ: chỉ 3 frame tune; model KITTI không có Truck/Bus; chi phí là công thức, chưa phải thời gian sửa thật): ...
+- **Chỉ tune trên 3 frame (tập A).** Kết quả leave-one-out cho thấy cấu hình tốt nhất thay đổi khi bỏ s05f32, nên `best_config` có thể chưa tối ưu cho các frame khác; lưới thử cũng chỉ tới `score_thr = 0.5`.
+- **Model KITTI không có lớp Truck/Bus.** Xe tải, xe buýt hoặc bị bỏ sót hoặc bị gán thành Car và chỉ được đổi lớp nhờ ngưỡng kích thước. Ở tập B có 4 box Truck/Bus bị sót, phải vẽ tay hoàn toàn.
+- **Model nhận nhầm bụi cây, hàng rào, nhà chờ thành Car/Cyclist.** Data-VF có nhiều dải cây sát đường, khác với dữ liệu KITTI, nên dù đã nâng ngưỡng vẫn còn 36 box thừa ở tập B.
+- **Chi phí là công thức quy ước (0.3 / 1.0 / 0.5), chưa phải thời gian sửa thật.** Tôi không đo thời gian thao tác trên CVAT, nên không thể kết luận chính xác pre-label tiết kiệm được bao nhiêu phút.
+- **Nhãn tham chiếu do một người sửa.** `ref_A` và `ref_B` là nhãn của riêng tôi, không có người thứ hai kiểm tra chéo; một số vật thể ở xa hoặc bị che khuất (ví dụ xe sau bụi cây) khó xác định chắc chắn, nên chính nhãn tham chiếu cũng có thể có sai số.
+
+> **Ghi chú:** Các phần nhận xét ở mục 2, 3, 4 và 5 do AI (Claude) viết để tham khảo, dựa trên số liệu chạy thực tế (`sweep.csv`, `pp_compare.py`, `ref_A.json`, `ref_B.json`). Tôi cần đọc lại và chỉnh theo hiểu biết của mình trước khi nộp.
