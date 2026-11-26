@@ -44,8 +44,9 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_103/frames_B.txt --config d14
 
 | Xóa | Thêm | Sửa | Chi phí |
 |---:|---:|---:|---:|
-| 30 | 14 | 0 | 23.0 |
+| 36 | 14 | 0 | 24.8 |
 
+> Ghi nhận thao tác: có hỗ trợ AI (Codex) rà và sửa nhãn tập B; đã kiểm tra lại 8 nhóm từng gắn cảnh báo. Một xe máy màu xanh sau góc hàng rào ở s04f25 chỉ thấy từ cam09, không có điểm LiDAR hỗ trợ xác định vị trí 3D nên không vẽ hộp phỏng đoán. Chi tiết quyết định nằm trong `out/job20_uncertainty_review/decisions.json`. Học viên cần kiểm tra lần cuối trước khi nộp.
 - Loại box tốn công sửa nhất ở tập B: ...
 
 ## 5. Giới hạn
