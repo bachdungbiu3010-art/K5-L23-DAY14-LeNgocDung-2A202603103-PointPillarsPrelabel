@@ -55,3 +55,4 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_103/frames_B.txt --config d14
 - **Model KITTI không có lớp Truck/Bus.** Xe tải, xe buýt hoặc bị bỏ sót hoặc bị gán thành Car và chỉ được đổi lớp nhờ ngưỡng kích thước. Ở tập B có 5 box Truck/Bus bị sót, phải vẽ tay hoàn toàn.
 - **Model nhận nhầm bụi cây, hàng rào, nhà chờ thành Car/Cyclist.** Data-VF có nhiều dải cây sát đường, khác với dữ liệu KITTI, nên dù đã nâng ngưỡng vẫn còn 36 box thừa ở tập B.
 - **Nhãn tham chiếu do một người sửa.** `ref_A` và `ref_B` là nhãn của riêng tôi, không có người thứ hai kiểm tra chéo; một số vật thể ở xa hoặc bị che khuất (ví dụ xe sau bụi cây) khó xác định chắc chắn, nên chính nhãn tham chiếu cũng có thể có sai số.
+- Mục 1 có tham khảo bản nháp do AI viết; tôi đã đọc, đối chiếu với nhãn mình sửa và chịu trách nhiệm nội dung. Việc rà nhãn tập B có AI hỗ trợ, tôi đã duyệt lại.
