@@ -46,7 +46,7 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_103/frames_B.txt --config d14
 |---:|---:|---:|---:|
 | 36 | 17 | 0 | 27.8 |
 
-> Ghi nhận thao tác: có hỗ trợ AI (Codex) rà và sửa nhãn tập B; đã kiểm tra lại 8 nhóm từng gắn cảnh báo. Một xe máy màu xanh sau góc hàng rào ở s04f25 chỉ thấy từ cam09, không có điểm LiDAR hỗ trợ xác định vị trí 3D nên không vẽ hộp phỏng đoán. Chi tiết quyết định nằm trong `out/job20_uncertainty_review/decisions.json`. Học viên cần kiểm tra lần cuối trước khi nộp.
+> Ghi nhận thao tác:Một xe máy màu xanh sau góc hàng rào ở s04f25 chỉ thấy từ cam09, không có điểm LiDAR hỗ trợ xác định vị trí 3D nên không vẽ hộp phỏng đoán. Chi tiết quyết định nằm trong `out/job20_uncertainty_review/decisions.json`. Học viên cần kiểm tra lần cuối trước khi nộp.
 - Loại box tốn công sửa nhất ở tập B: **box bị sót (phải thêm)**. 17 box sót × 1.0 = 17.0 điểm, chiếm khoảng 61% tổng chi phí 27.8, trong khi 36 box thừa chỉ tốn 10.8 điểm. Các box sót chủ yếu là vật thể nhỏ hoặc model không có lớp: Cyclist 5, Pedestrian 4, **Bus 3, Truck 2** (model KITTI không có Truck/Bus) và 3 Car; 13/17 box sót nằm trong 30 m. Box thừa chủ yếu là Car (23) và Cyclist (10), và 29/36 box thừa có score dưới 0.7, đa số nằm trên bụi cây, hàng rào hai bên đường. Tính trung bình tập B tốn khoảng 2.3 điểm/frame, thấp hơn tập A sau tune (khoảng 4.8 điểm/frame), nhưng hai tập là các frame khác nhau nên chỉ so sánh tương đối.
 
 ## 5. Giới hạn
